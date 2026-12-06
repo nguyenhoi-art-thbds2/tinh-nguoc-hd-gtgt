@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f37021">
+<meta name="description" content="Công cụ tính ngược đơn giá khi lập hóa đơn GTGT. Chạy offline, không lưu dữ liệu.">
+<title>Tính ngược đơn giá hóa đơn GTGT</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f37021'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3E%E2%82%AB%3C/text%3E%3C/svg%3E">
+<style>
+:root{--or:#f37021;--ord:#d95f14;--navy:#1f2b3d;--navy2:#2d3b55;--steel:#a3b6d4;--steelL:#e9eef6;--green:#e4f3da;--line:#cfd8e6;--ink:#1d2736;--mute:#5b687c;--bad:#b4420a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef1f6;color:var(--ink);font:16px/1.4 "Segoe UI",Roboto,system-ui,-apple-system,sans-serif;min-height:100vh}
+.top{background:var(--or);color:#fff;padding:max(10px,env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.logo{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--or);font:800 20px/34px Arial,sans-serif;text-align:center;flex:none}
+.top b{font-size:18px;font-weight:600;letter-spacing:.2px}
+.bar{background:var(--navy2);color:#fff;padding:11px 16px;font-weight:600;font-size:15px}
+main{max-width:920px;margin:0 auto;padding:14px 12px max(24px,env(safe-area-inset-bottom));display:grid;gap:14px;align-items:start}
+@media(min-width:820px){main{grid-template-columns:1fr 1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 1px 3px rgba(31,43,61,.08)}
+.ph{background:var(--steel);color:var(--navy);font-weight:600;font-size:15px;padding:9px 14px}
+.pb{padding:14px}
+.field+.field{margin-top:14px}
+.lbl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-bottom:6px}
+input[type=text]{width:100%;font:600 22px/1.2 "Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:10px 12px;outline:none;font-variant-numeric:tabular-nums}
+input[type=text]:focus{border-color:var(--or);box-shadow:0 0 0 3px rgba(243,112,33,.2)}
+.cp{font:600 13px "Segoe UI",Roboto,sans-serif;color:var(--ord);background:#fff;border:1px solid var(--or);border-radius:4px;padding:4px 10px;cursor:pointer;min-width:70px}
+.cp:hover:not(:disabled){background:var(--or);color:#fff}
+.cp:disabled{opacity:.4;cursor:default;border-color:var(--line);color:var(--mute)}
+.chips{display:flex;gap:6px}
+.chip{flex:1;font:600 16px "Segoe UI",Roboto,sans-serif;padding:9px 4px;border-radius:4px;border:1px solid var(--line);background:var(--steelL);color:var(--navy);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
+#customWrap{margin-top:8px}
+#customWrap[hidden]{display:none}
+.clear{margin-top:16px;width:100%;font:600 16px "Segoe UI",Roboto,sans-serif;padding:11px;border-radius:4px;border:0;background:var(--navy);color:#fff;cursor:pointer}
+.clear:hover{background:var(--navy2)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+.row .n{font-size:14px;color:var(--mute)}
+.row .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;word-break:break-all}
+.right{display:flex;align-items:center;gap:8px}
+.row.main{background:var(--green);border-top:0;padding:14px}
+.row.main .n{color:var(--navy);font-weight:600}
+.row.main .v{font-size:32px;color:var(--ord)}
+.sum{margin:0;padding:8px 14px;font-size:14px;color:var(--navy);background:var(--steelL);border-bottom:1px solid var(--line)}
+.sum:empty{display:none}
+.msg{margin:0;padding:10px 14px;font-size:14px;color:var(--bad);background:#fdf0e8;border-bottom:1px solid var(--line)}
+.msg:empty{display:none}
+.chk{margin:0;padding:9px 14px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+.chk.bad{color:var(--bad)}
+.chk:empty{display:none}
+footer{text-align:center;font-size:12px;color:var(--mute);padding:0 12px 18px}
+</style>
+</head>
+<body>
+<header class="top"><div class="logo">₫</div><b>Công cụ hóa đơn</b></header>
+<div class="bar">Tính ngược đơn giá hóa đơn GTGT</div>
+
+<main>
+<section class="panel">
+  <div class="ph">Dữ liệu từ hóa đơn của khách</div>
+  <div class="pb">
+    <div class="field">
+      <div class="lbl"><label for="qty">Số lượng</label><button class="cp" type="button" data-src="qty">Copy</button></div>
+      <input type="text" id="qty" inputmode="decimal" autocomplete="off" placeholder="VD: 135">
+    </div>
+    <div class="field">
+      <div class="lbl"><label for="total">Tổng tiền thanh toán (sau thuế)</label><button class="cp" type="button" data-src="total">Copy</button></div>
+      <input type="text" id="total" inputmode="decimal" autocomplete="off" placeholder="VD: 6.210.000">
+    </div>
+    <div class="field">
+      <div class="lbl"><span>Thuế suất GTGT</span><button class="cp" type="button" data-src="tax">Copy</button></div>
+      <div class="chips">
+        <button class="chip" type="button" data-t="5" aria-pressed="false">5%</button>
+        <button class="chip" type="button" data-t="8" aria-pressed="true">8%</button>
+        <button class="chip" type="button" data-t="10" aria-pressed="false">10%</button>
+        <button class="chip" type="button" data-t="other" aria-pressed="false">Khác</button>
+      </div>
+      <div id="customWrap" hidden><input type="text" id="custom" inputmode="decimal" autocomplete="off" placeholder="Nhập thuế suất, VD: 3,5"></div>
+    </div>
+    <button class="clear" type="button" id="clear">Xóa hết</button>
+  </div>
+</section>
+
+<section class="panel" aria-live="polite">
+  <div class="ph">Kết quả để lập hóa đơn thuế</div>
+  <p class="msg" id="msg"></p>
+  <p class="sum" id="sum"></p>
+  <div class="row main"><span class="n">Đơn giá</span><span class="right"><span class="v" id="unit">—</span><button class="cp" type="button" data-src="unit">Copy</button></span></div>
+  <div class="row"><span class="n">Thành tiền trước thuế</span><span class="right"><span class="v" id="pre">—</span><button class="cp" type="button" data-src="pre">Copy</button></span></div>
+  <div class="row"><span class="n">Tiền thuế</span><span class="right"><span class="v" id="vat">—</span><button class="cp" type="button" data-src="vat">Copy</button></span></div>
+  <div class="row"><span class="n">Tổng thanh toán</span><span class="right"><span class="v" id="sumTotal">—</span><button class="cp" type="button" data-src="sumTotal">Copy</button></span></div>
+  <p class="chk" id="chk"></p>
+</section>
+</main>
+<footer>Chạy hoàn toàn trên trình duyệt, không gửi và không lưu dữ liệu.</footer>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var qty=$('qty'),total=$('total'),custom=$('custom'),chips=document.querySelectorAll('.chip');
+  var tax='8';            // luôn mặc định 8%
+  var raw={};             // giá trị copy (số thuần, dấu phẩy thập phân)
+
+  function group(s){return s.replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+  function fmt(n,dec,trim){
+    var s=Math.abs(n).toFixed(dec),p=s.split('.'),d=p[1]||'';
+    if(trim)d=d.replace(/0+$/,'');
+    return (n<0&&+s!==0?'-':'')+group(p[0])+(d?','+d:'');
+  }
+  function plain(n,dec,trim){return fmt(n,dec,trim).replace(/\./g,'')}
+  function parse(s){
+    if(!s)return NaN;
+    var v=Number(s.replace(/\./g,'').replace(',','.'));
+    return isFinite(v)?v:NaN;
+  }
+
+  // Tự định dạng khi gõ (giữ vị trí con trỏ)
+  function live(el,e){
+    var v=el.value,pos=el.selectionStart==null?v.length:el.selectionStart;
+    if(e&&e.data==='.'&&pos>0)v=v.slice(0,pos-1)+','+v.slice(pos); // phím "." → dấu phẩy thập phân
+    var s=v.replace(/[^\d,]/g,''),before=v.slice(0,pos).replace(/[^\d,]/g,'').length;
+    var i=s.indexOf(','),ip=i<0?s:s.slice(0,i),dp=i<0?'':s.slice(i+1).replace(/,/g,'').slice(0,6);
+    ip=ip.replace(/^0+(?=\d)/,'');
+    if(ip===''&&i>=0){ip='0';before++}
+    var out=group(ip)+(i>=0?','+dp:'');
+    el.value=out;
+    var c=0,k=0;
+    while(k<out.length&&c<before){if(/[\d,]/.test(out[k]))c++;k++}
+    try{el.setSelectionRange(k,k)}catch(_){}
+  }
+
+  function taxStr(){return tax==='other'?custom.value:tax}
+
+  function calc(){
+    var q=parse(qty.value),t=parse(total.value),rs=taxStr(),r=parse(rs);
+    var msg='',ok=false;
+    raw={qty:qty.value.replace(/\./g,''),total:total.value.replace(/\./g,''),tax:rs.replace(/\./g,'')};
+    ['unit','pre','vat','sumTotal'].forEach(function(k){$(k).textContent='—';raw[k]=''});
+    $('sum').textContent='';$('chk').textContent='';$('chk').className='chk';
+
+    if(isNaN(r)||r<0||r>100){
+      msg=tax==='other'&&!custom.value?'Nhập thuế suất (từ 0 đến 100%).':'Thuế suất không hợp lệ (cần từ 0 đến 100%).';
+    }else if(qty.value===''||total.value===''){
+      msg='Nhập số lượng và tổng tiền sau thuế để tính.';
+    }else if(isNaN(q)||q<=0){
+      msg='Số lượng phải lớn hơn 0.';
+    }else if(isNaN(t)||t<0){
+      msg='Tổng tiền không hợp lệ.';
+    }else ok=true;
+    $('msg').textContent=ok?'':msg;
+    if(!ok){refreshBtns();return}
+
+    var preRaw=t/(1+r/100),pre=Math.round(preRaw),totalR=Math.round(t),vat=totalR-pre;
+    var unit=Math.round(preRaw/q*1000)/1000;
+    $('unit').textContent=fmt(unit,3,true);raw.unit=plain(unit,3,true);
+    $('pre').textContent=fmt(pre,0);raw.pre=String(pre);
+    $('vat').textContent=fmt(vat,0);raw.vat=String(vat);
+    $('sumTotal').textContent=fmt(totalR,0);raw.sumTotal=String(totalR);
+    $('sum').textContent='Số lượng '+fmt(q,6,true)+' • Thuế suất '+fmt(r,4,true)+'%';
+
+    var prod=unit*q,diff=Math.round((prod-pre)*100)/100,c=$('chk');
+    if(Math.abs(diff)<0.005){c.textContent='Kiểm tra: Đơn giá × Số lượng = '+fmt(prod,2,true)+' → khớp tiền trước thuế.'}
+    else{c.textContent='Kiểm tra: Đơn giá × Số lượng = '+fmt(prod,2,true)+' → chênh '+(diff>0?'+':'')+fmt(diff,2,true)+' đ so với tiền trước thuế (do làm tròn).';c.className='chk bad'}
+    refreshBtns();
+  }
+
+  function refreshBtns(){
+    document.querySelectorAll('.cp').forEach(function(b){b.disabled=!raw[b.dataset.src]});
+  }
+
+  function copyText(s){
+    if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(s).catch(function(){legacy(s)})}
+    legacy(s);return Promise.resolve();
+  }
+  function legacy(s){
+    var a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;opacity:0;top:0';
+    document.body.appendChild(a);a.focus();a.select();
+    try{document.execCommand('copy')}catch(_){}
+    document.body.removeChild(a);
+  }
+
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.cp');
+    if(!b||b.disabled)return;
+    copyText(raw[b.dataset.src]||'');
+    var old=b.dataset.t0||b.textContent;b.dataset.t0=old;
+    b.textContent='Đã copy';clearTimeout(b._tm);
+    b._tm=setTimeout(function(){b.textContent=old},1000);
+  });
+
+  function setTax(t){
+    tax=t;
+    chips.forEach(function(c){c.setAttribute('aria-pressed',c.dataset.t===t?'true':'false')});
+    $('customWrap').hidden=t!=='other';
+    if(t==='other')custom.focus();
+    calc();
+  }
+  chips.forEach(function(c){c.addEventListener('click',function(){setTax(c.dataset.t)})});
+
+  [qty,total,custom].forEach(function(el){
+    el.addEventListener('input',function(e){live(el,e);calc()});
+  });
+
+  $('clear').addEventListener('click',function(){
+    qty.value='';total.value='';custom.value='';
+    setTax('8');qty.focus();
+  });
+
+  calc();
+})();
+</script>
+</body>
+</html>
